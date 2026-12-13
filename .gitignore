@@ -1,0 +1,16 @@
+.gradle/
+build/
+*/build/
+.kotlin/
+local.properties
+*.keystore
+*.jks
+.idea/
+node_modules/
+.vercel/
+.env*
+app/google-services.json
+
+# Working notes and design drafts, kept local
+SPEC*.md
+design/*.html

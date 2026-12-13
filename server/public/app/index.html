@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Relay</title>
+<meta name="description" content="Texts from your phone, on this device.">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="icon" href="/app/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Relay">
+<meta name="theme-color" content="#f7f9ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111418" media="(prefers-color-scheme: dark)">
+<style>
+  /* Material look tokens from design/Main.dc.html; the dark set is the same seed, dark. */
+  :root {
+    color-scheme: light dark;
+    --bg: #f7f9ff;
+    --fg: #181c20;
+    --muted: #42474e;
+    --card: #eceef4;
+    --line: #d5d9e2;
+    --accent: #36618e;
+    --on-accent: #ffffff;
+    --danger: #ba1a1a;
+    --chip-border: #72777f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111418;
+      --fg: #e1e2e8;
+      --muted: #c2c7cf;
+      --card: #1d2024;
+      --line: #42474e;
+      --accent: #a0cafd;
+      --on-accent: #003258;
+      --danger: #ffb4ab;
+      --chip-border: #8c9199;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  main {
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: calc(28px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom));
+  }
+  h1 { font-size: 32px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.5px; }
+  h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 28px 0 8px; }
+  p { margin: 8px 0; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .error { color: var(--danger); font-size: 14px; min-height: 20px; }
+  [hidden] { display: none !important; }
+  button {
+    font: inherit;
+    font-weight: 500;
+    min-height: 48px;
+    padding: 0 20px;
+    border-radius: 24px;
+    border: 1px solid var(--chip-border);
+    background: transparent;
+    color: var(--fg);
+    cursor: pointer;
+  }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  button.wide { width: 100%; margin-top: 12px; }
+  button.danger { color: var(--danger); border-color: transparent; padding: 0 12px; }
+  button:disabled { opacity: 0.5; }
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .card { background: var(--card); border-radius: 24px; padding: 16px 20px; margin-top: 16px; }
+  ol { margin: 8px 0 0; padding-left: 22px; }
+  ol li { margin: 10px 0; }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); }
+  input {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 6px;
+    padding: 0 16px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--fg);
+    font: inherit;
+  }
+  ul.texts { list-style: none; margin: 0; padding: 0; }
+  ul.texts li { border-top: 1px solid var(--line); padding: 12px 0; }
+  .row { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .sender { font-weight: 500; overflow-wrap: anywhere; }
+  .body { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 2px; }
+  .time { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .actions { display: flex; justify-content: space-between; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Relay</h1>
+  <p class="muted" id="account"></p>
+
+  <section data-screen="loading">
+    <p class="muted">One moment…</p>
+  </section>
+
+  <section data-screen="setup" hidden>
+    <p>This page is not set up yet.</p>
+    <p class="muted">The owner of this relay still has to add the Firebase settings.</p>
+  </section>
+
+  <section data-screen="home-screen" hidden>
+    <p>To get texts on this iPhone, add Relay to your Home Screen first.</p>
+    <div class="card">
+      <ol>
+        <li>Tap <b>Share</b> in Safari's toolbar.</li>
+        <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+        <li>Open <b>Relay</b> from your Home Screen and sign in there.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section data-screen="unsupported" hidden>
+    <p>This browser can't show notifications from Relay.</p>
+    <p class="muted">Try Chrome, Edge, Firefox or Safari 16.4 or newer.</p>
+  </section>
+
+  <section data-screen="signed-out" hidden>
+    <p>Get texts from your phone on this device, for free.</p>
+    <button class="primary wide" id="sign-in">Continue with Google</button>
+  </section>
+
+  <section data-screen="notifications" hidden>
+    <p id="notify-text">Allow notifications so texts from your phone show up here.</p>
+    <button class="primary wide" id="allow">Allow notifications</button>
+    <div class="actions">
+      <span></span>
+      <button class="danger" data-action="sign-out">Sign out</button>
+    </div>
+  </section>
+
+  <section data-screen="ready" hidden>
+    <label for="name">This device</label>
+    <input id="name" maxlength="40" autocomplete="off">
+    <h2>Received texts</h2>
+    <p class="muted" id="empty">No texts yet. They show up here and as notifications.</p>
+    <ul class="texts" id="texts"></ul>
+    <p class="muted">The last 50 texts are kept only in this browser.</p>
+    <div class="actions">
+      <button class="danger" id="remove">Remove this device</button>
+      <button class="danger" data-action="sign-out">Sign out</button>
+    </div>
+  </section>
+
+  <p class="error" id="error" role="alert"></p>
+</main>
+<script src="/app/store.js"></script>
+<script type="module" src="/app/app.js"></script>
+</body>
+</html>

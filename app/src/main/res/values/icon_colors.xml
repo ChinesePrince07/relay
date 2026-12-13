@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Adaptive launcher icon backgrounds, one per foreground in drawable/ic_fg_*. -->
+    <color name="icon_bg_material_a">#D3E4FF</color>
+    <color name="icon_bg_material_b">#36618E</color>
+    <color name="icon_bg_glyph">#000000</color>
+</resources>
